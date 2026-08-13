@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartShop - ลงทะเบียนสมาชิกใหม่</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        
+        <!-- Success Alert (ซ่อนไว้ก่อนด้วย d-none) -->
+        <div id="successAlert" class="alert alert-success d-none alert-dismissible fade show" role="alert">
+          🎉 <strong>ลงทะเบียนสำเร็จ!</strong> ข้อมูลของคุณถูกส่งเรียบร้อยแล้ว
+        </div>
+
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h3 class="card-title text-center mb-4 fw-bold text-primary">SmartShop Register</h3>
+            
+            <form id="registerForm" novalidate>
+              
+              <!-- 1. ชื่อ-นามสกุล -->
+              <div class="mb-3">
+                <label for="fullname" class="form-label">ชื่อ - นามสกุล <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="fullname" placeholder="นาย สมชาย ใจดี">
+                <div class="invalid-feedback" id="fullnameError">
+                  กรุณากรอกทั้งชื่อและนามสกุล (เว้นวรรค 1 เคาะ)
+                </div>
+              </div>
+
+              <!-- 2. อีเมล -->
+              <div class="mb-3">
+                <label for="email" class="form-label">อีเมล <span class="text-danger">*</span></label>
+                <input type="email" class="form-control" id="email" placeholder="example@domain.com">
+                <div class="invalid-feedback" id="emailError">
+                  รูปแบบอีเมลไม่ถูกต้อง (เช่น user@domain.com)
+                </div>
+              </div>
+
+              <!-- 3. เบอร์โทรศัพท์ -->
+              <div class="mb-3">
+                <label for="phone" class="form-label">เบอร์โทรศัพท์ <span class="text-danger">*</span></label>
+                <input type="tel" class="form-control" id="phone" placeholder="0812345678" maxlength="10">
+                <div class="invalid-feedback" id="phoneError">
+                  ต้องเป็นตัวเลข 10 หลัก และขึ้นต้นด้วย 0 เท่านั้น
+                </div>
+              </div>
+
+              <!-- 4. รหัสผ่าน -->
+              <div class="mb-3">
+                <label for="password" class="form-label">รหัสผ่าน <span class="text-danger">*</span></label>
+                <input type="password" class="form-control" id="password" placeholder="อย่างน้อย 8 ตัวอักษร">
+                <div class="invalid-feedback" id="passwordError">
+                  รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร และมีตัวเลขอย่างน้อย 1 ตัว
+                </div>
+              </div>
+
+              <!-- 5. ยืนยันรหัสผ่าน -->
+              <div class="mb-3">
+                <label for="confirmPassword" class="form-label">ยืนยันรหัสผ่าน <span class="text-danger">*</span></label>
+                <input type="password" class="form-control" id="confirmPassword" placeholder="กรอกรหัสผ่านอีกครั้ง">
+                <div class="invalid-feedback" id="confirmPasswordError">
+                  รหัสผ่านทั้งสองช่องไม่ตรงกัน
+                </div>
+              </div>
+
+              <!-- 6. Checkbox เงื่อนไข -->
+              <div class="mb-4 form-check">
+                <input type="checkbox" class="form-check-input" id="terms">
+                <label class="form-check-label" for="terms">
+                  ยอมรับ <a href="#">เงื่อนไขการให้บริการ</a> ของ SmartShop
+                </label>
+                <div class="invalid-feedback" id="termsError">
+                  กรุณาติ๊กยอมรับเงื่อนไขการให้บริการก่อนลงทะเบียน
+                </div>
+              </div>
+
+              <!-- ปุ่ม Submit -->
+              <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">ลงทะเบียนสมาชิก</button>
+
+            </form>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- jQuery CDN (หากนักศึกษาเลือกใช้ jQuery) -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <!-- Script Validation -->
+  <script>
+    $(function () {
+
+      // ---------- ฟังก์ชันช่วยเช็คแต่ละช่อง ----------
+      function validateFullname() {
+        const val = $('#fullname').val().trim();
+        // ต้องมีอย่างน้อย 2 คำ (ชื่อ + นามสกุล) คั่นด้วยเว้นวรรค
+        const parts = val.split(/\s+/).filter(Boolean);
+        const isValid = parts.length >= 2;
+        toggleState('#fullname', isValid);
+        return isValid;
+      }
+
+      function validateEmail() {
+        const val = $('#email').val().trim();
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const isValid = re.test(val);
+        toggleState('#email', isValid);
+        return isValid;
+      }
+
+      function validatePhone() {
+        const val = $('#phone').val().trim();
+        const re = /^0\d{9}$/; // ขึ้นต้นด้วย 0 และมี 10 หลัก
+        const isValid = re.test(val);
+        toggleState('#phone', isValid);
+        return isValid;
+      }
+
+      function validatePassword() {
+        const val = $('#password').val();
+        // อย่างน้อย 8 ตัวอักษร และมีตัวเลขอย่างน้อย 1 ตัว
+        const isValid = val.length >= 8 && /\d/.test(val);
+        toggleState('#password', isValid);
+        // ถ้ามีการกรอกยืนยันรหัสผ่านไว้แล้ว ให้เช็คซ้ำด้วย
+        if ($('#confirmPassword').val().length > 0) {
+          validateConfirmPassword();
+        }
+        return isValid;
+      }
+
+      function validateConfirmPassword() {
+        const val = $('#confirmPassword').val();
+        const isValid = val.length > 0 && val === $('#password').val();
+        toggleState('#confirmPassword', isValid);
+        return isValid;
+      }
+
+      function validateTerms() {
+        const isChecked = $('#terms').is(':checked');
+        if (isChecked) {
+          $('#terms').removeClass('is-invalid');
+          $('#termsError').hide();
+        } else {
+          $('#terms').addClass('is-invalid');
+          $('#termsError').show();
+        }
+        return isChecked;
+      }
+
+      // เปลี่ยนขอบสีแดง/เขียว ตามผลตรวจสอบ
+      function toggleState(selector, isValid) {
+        const $el = $(selector);
+        if (isValid) {
+          $el.removeClass('is-invalid').addClass('is-valid');
+        } else {
+          $el.removeClass('is-valid').addClass('is-invalid');
+        }
+      }
+
+      // ---------- ตรวจสอบทันทีขณะพิมพ์ (real-time) ----------
+      $('#fullname').on('input', validateFullname);
+      $('#email').on('input', validateEmail);
+      $('#phone').on('input', validatePhone);
+      $('#password').on('input', validatePassword);
+      $('#confirmPassword').on('input', validateConfirmPassword);
+      $('#terms').on('change', validateTerms);
+
+      // ---------- ดักจับ submit ----------
+      $('#registerForm').on('submit', function (e) {
+        e.preventDefault(); // กันไม่ให้หน้ารีเฟรช
+
+        const results = [
+          validateFullname(),
+          validateEmail(),
+          validatePhone(),
+          validatePassword(),
+          validateConfirmPassword(),
+          validateTerms()
+        ];
+
+        const allValid = results.every(Boolean);
+
+        if (allValid) {
+          // แสดงป้ายสำเร็จด้านบนสุด
+          $('#successAlert').removeClass('d-none');
+
+          // เลื่อนหน้าจอขึ้นไปด้านบนให้เห็นป้ายทันที
+          $('html, body').animate({ scrollTop: 0 }, 300);
+
+          // เคลียร์ฟอร์มทั้งหมดเพื่อรอผู้ใช้คนถัดไป
+          $('#registerForm')[0].reset();
+          $('#registerForm .form-control, #registerForm .form-check-input')
+            .removeClass('is-valid is-invalid');
+
+          // ซ่อนป้ายสำเร็จอัตโนมัติหลัง 4 วินาที (ถ้าต้องการ)
+          setTimeout(function () {
+            $('#successAlert').addClass('d-none');
+          }, 4000);
+        } else {
+          // ไม่ครบ/ไม่ถูกต้อง -> ไม่ต้อง reload หน้า แค่ให้ผู้ใช้เห็นช่องที่ผิด
+          $('.is-invalid').first().focus();
+        }
+      });
+
+    });
+  </script>
+
+</body>
+</html>
